@@ -162,8 +162,7 @@ public class WatchTests
         site.Write("scaffold/gone.html", "bye\n");
         using var run = Start(site);
         Assert.That(site.OutputExists("gone.html"));
-        AssertRebuilds(run, () => File.Delete(Path.Combine(site.Input, "scaffold", "gone.html")), () => !site.OutputExists("gone.html"));
-        Assert.That(site.OutputExists("index.html"));
+        AssertRebuilds(run, () => File.Delete(Path.Combine(site.Input, "scaffold", "gone.html")), () => site.OutputExists("index.html") && !site.OutputExists("gone.html"));
     }
 
     [Test]
