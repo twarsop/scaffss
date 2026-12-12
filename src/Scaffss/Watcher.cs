@@ -34,9 +34,6 @@ public static class Watcher
             Signal();
         }
 
-        // The initial build happens first; a failing build is reported and watching continues.
-        TryBuild(inputFolder, outputFolder, stdout, stderr);
-
         FileSystemWatcher fsw;
         try
         {
@@ -70,6 +67,11 @@ public static class Watcher
                 stderr.WriteLine(ex.Message);
                 return 1;
             }
+
+            // The watcher is live before the initial build, so an edit made right after it can't be
+            // missed; events during the build just schedule one debounced rebuild. A failing build is
+            // reported and watching continues.
+            TryBuild(inputFolder, outputFolder, stdout, stderr);
 
             int rebuilds = 0;
             while (!token.IsCancellationRequested)
