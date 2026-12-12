@@ -1,3 +1,9 @@
 Makefile
 *.DS_Store
 __pycache__/
+bin/
+obj/
+nupkg/
+
+# Agent worktrees
+.claude/worktrees/
