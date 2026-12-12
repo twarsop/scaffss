@@ -84,6 +84,20 @@ public class ParityTests
         Assert.That(Compare(expected, actual), Does.Contain("extra-file.txt"));
     }
 
+    [Test]
+    public void CompareReportsMissingFiles()
+    {
+        string expected = Path.Combine(_tmp, "expected");
+        string actual = Path.Combine(_tmp, "actual");
+        CopyDirectory(Path.Combine(Fixtures, "expected"), expected);
+        CopyDirectory(Path.Combine(Fixtures, "expected"), actual);
+        string victim = Directory.EnumerateFiles(actual, "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).First();
+        string rel = Path.GetRelativePath(actual, victim).Replace('\\', '/');
+        File.Delete(victim);
+
+        Assert.That(Compare(expected, actual), Does.Contain("Missing").And.Contain(rel));
+    }
+
     /// <summary>Returns a description of the first mismatch between two trees, or null if identical.</summary>
     internal static string? Compare(string expectedDir, string actualDir)
     {
