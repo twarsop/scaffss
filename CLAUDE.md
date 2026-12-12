@@ -14,7 +14,13 @@ python3.12 src/scaffss.py -i <input-folder> -o <output-folder>
 
 The `Makefile` is gitignored (per `.gitignore`) and holds personal-use targets (e.g. `make build-personal-website`), so it's not a stable interface — invoke the script directly when testing.
 
-There are no tests, linters, or build steps.
+Tests use stdlib `unittest` and live in `tests/`. Run them from the repo root:
+
+```
+python3.12 -m unittest discover -s tests
+```
+
+Because `scaffss.py` does its work at import time, tests run it as a subprocess against a temporary input/output folder. There are no linters or build steps.
 
 ## How the generator works
 
