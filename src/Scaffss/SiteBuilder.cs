@@ -56,7 +56,11 @@ public static class SiteBuilder
             }
             else
             {
-                File.Copy(inputFile, outputFile, true);
+                // Stream copy rather than File.Copy: on macOS/APFS File.Copy clones the file and
+                // FSEvents then reports changes on the *source*, which makes --watch rebuild forever.
+                using var source = new FileStream(inputFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var destination = new FileStream(outputFile, FileMode.Create, FileAccess.Write, FileShare.None);
+                source.CopyTo(destination);
             }
         }
 

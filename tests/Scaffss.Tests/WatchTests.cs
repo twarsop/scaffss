@@ -220,6 +220,68 @@ public class WatchTests
         Assert.That(WaitFor(() => File.ReadAllText(Path.Combine(output, "index.html")) == "y\n"));
     }
 
+    private static void AddVerbatimFiles(TestSite site)
+    {
+        site.Write("scaffold/index.html", "one\n");
+        site.Write("scaffold/app.js", "console.log(1);\n");
+        site.Write("scaffold/notes.txt", "notes\n");
+        site.WriteBytes("scaffold/img/pixel.png", [0x89, 0x50, 0x4E, 0x47, 0xFF, 0xFE, 0x00, 0xC3, 0x28, 0x80]);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void VerbatimFilesDoNotCauseRebuildsWhenIdle(bool outputInsideInput)
+    {
+        using var site = new TestSite();
+        AddVerbatimFiles(site);
+        using var run = Start(site, outputInsideInput ? Path.Combine(site.Input, "out") : null);
+        Thread.Sleep(1500);
+        Assert.That(run.Rebuilds, Is.EqualTo(0));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void VerbatimFilesDoNotCauseRebuildLoopAfterEdit(bool outputInsideInput)
+    {
+        using var site = new TestSite();
+        AddVerbatimFiles(site);
+        string output = outputInsideInput ? Path.Combine(site.Input, "out") : site.Output;
+        using var run = Start(site, output);
+        site.Write("scaffold/index.html", "two\n");
+        Assert.That(WaitFor(() => File.Exists(Path.Combine(output, "index.html")) && File.ReadAllText(Path.Combine(output, "index.html")) == "two\n"));
+        Thread.Sleep(1000);
+        Assert.That(run.Rebuilds, Is.EqualTo(1));
+        Assert.That(File.ReadAllBytes(Path.Combine(output, "img", "pixel.png")),
+            Is.EqualTo(File.ReadAllBytes(Path.Combine(site.Input, "scaffold", "img", "pixel.png"))));
+    }
+
+    [Test]
+    public void ParityFixtureComponentEditCausesExactlyOneRebuild()
+    {
+        using var site = new TestSite();
+        string fixture = Path.Combine(TestContext.CurrentContext.TestDirectory, "Fixtures", "parity", "input");
+        CopyDirectory(fixture, site.Input);
+        Directory.CreateDirectory(Path.Combine(site.Input, "scaffold", "empty-dir"));
+        string component = Directory.GetFiles(Path.Combine(site.Input, "components")).Order(StringComparer.Ordinal).First();
+        using var run = Start(site);
+        Thread.Sleep(1000);
+        Assert.That(run.Rebuilds, Is.EqualTo(0));
+
+        File.AppendAllText(component, "<!-- edited -->\n");
+        Assert.That(WaitFor(() => run.Rebuilds >= 1));
+        Thread.Sleep(1500);
+        Assert.That(run.Rebuilds, Is.EqualTo(1));
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (string file in Directory.GetFiles(source))
+            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)));
+        foreach (string dir in Directory.GetDirectories(source))
+            CopyDirectory(dir, Path.Combine(destination, Path.GetFileName(dir)));
+    }
+
     [Test]
     public void FailingBuildReportsErrorAndKeepsWatching()
     {
