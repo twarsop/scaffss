@@ -14,13 +14,34 @@ Hence, the creation of this project.
 
 ## Usage
 
-The `scaffss.py` is fairly small at the moment and easy to use. It requires two parameters when executed: an input folder location and an output folder location. These are identified with the `-i` and `-o` flags (or `--input-folder` and `--output-folder` in long hand). So example usage of executing the script is:
+SCAFFSS is a .NET 10 command line tool. To install it, pack it and install it as a global tool:
 
 ```
-scaffss.py -i some/folder/location/input -o another/folder/location/output
+dotnet pack src/Scaffss -o nupkg
+dotnet tool install --global --add-source ./nupkg Scaffss
 ```
 
-To keep the current script small some conventions are used. It is expected that the input folder will contain two futher folders:
+It requires two parameters when executed: an input folder location and an output folder location. These are identified with the `-i` and `-o` flags (or `--input-folder` and `--output-folder` in long hand). So example usage is:
+
+```
+scaffss -i some/folder/location/input -o another/folder/location/output
+```
+
+Add `--watch` to keep it running:
+
+```
+scaffss -i some/folder/location/input -o another/folder/location/output --watch
+```
+
+This builds once, then rebuilds whenever anything under the input folder changes, until you press Ctrl+C. Build errors are reported without exiting, so you can fix the problem and the next change rebuilds.
+
+To run from source without installing:
+
+```
+dotnet run --project src/Scaffss -- -i some/folder/location/input -o another/folder/location/output
+```
+
+Some conventions are used. It is expected that the input folder will contain two futher folders:
 - `scaffold/`: contains all of the pages for the site
 - `components/`: contains all of the components that will be injected into the scaffold pages
 
