@@ -40,7 +40,7 @@ The input folder must contain two subfolders:
 - Each injected component line is prefixed with spaces matching the column of the opening `{` in the host line, so the component inherits the host's indentation.
 - Components are not recursively expanded (a component containing `{{{ ... }}}` won't trigger a second pass).
 
-**Variables** come from an optional `config.json` (a single JSON object) in the input folder. Any `{{ name }}` token (two braces, identifier name) in a `.html`/`.css` line, whether from a scaffold page or an injected component line, is replaced with `str(config[name])`. The regex excludes the three-brace include syntax. An unknown name exits with an error naming the file, so a typo never silently ships an empty value.
+**Variables** come from an optional `config.json` (a single JSON object) in the input folder. Any `{{ name }}` token (two braces, identifier name) in a `.html`/`.css` line, whether from a scaffold page or an injected component line, is replaced with the value's string form, matching the original Python `str()`: strings as-is, integers in decimal (arbitrary size), `true`/`false` as `True`/`False`, and `null` as `None`. The regex excludes the three-brace include syntax. An unknown name exits with an error naming the file, so a typo never silently ships an empty value.
 
 ## Watch mode
 
