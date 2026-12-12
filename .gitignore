@@ -4,3 +4,6 @@ __pycache__/
 bin/
 obj/
 nupkg/
+
+# Agent worktrees
+.claude/worktrees/
